@@ -1,0 +1,15 @@
+[project]
+name = "my-terminal-server"
+version = "0.1.0"
+description = "A sandboxed terminal MCP server with safety layers"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp[cli]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+my-terminal-server = "server:main"

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chatbot</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #222;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 { font-size: 18px; font-weight: 600; }
+
+    #status {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: #2a1a1a;
+      color: #f87171;
+    }
+    #status.connected { background: #1a2a1a; color: #4ade80; }
+
+    #audio-toggle {
+      margin-left: auto;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #audio-toggle:hover { background: #252525; }
+    #audio-toggle.muted { color: #666; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 720px;
+      line-height: 1.6;
+      padding: 12px 16px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #1d4ed8;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: #1e1e1e;
+      border: 1px solid #2a2a2a;
+      border-bottom-left-radius: 4px;
+    }
+    .msg.error {
+      align-self: center;
+      background: #2a1a1a;
+      color: #f87171;
+      font-size: 13px;
+      border: 1px solid #3a1a1a;
+    }
+    .msg .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 14px;
+      background: #4ade80;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink .6s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ---- Tool progress cards ---- */
+    .tool-card {
+      align-self: flex-start;
+      max-width: 620px;
+      background: #13131f;
+      border: 1px solid #252540;
+      border-radius: 10px;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", "Menlo", monospace;
+      font-size: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tool-card .tool-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tool-card .tool-header:hover { background: #1a1a2e; }
+    .tool-card .step-badge {
+      background: #312e81;
+      color: #a5b4fc;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .tool-card .tool-name {
+      color: #a78bfa;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .tool-card .tool-time {
+      color: #4b5563;
+      margin-left: auto;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .tool-card .spinner {
+      width: 12px;
+      height: 12px;
+      border: 2px solid #4b5563;
+      border-top-color: #818cf8;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tool-card .status-icon {
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .tool-card .tool-detail {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+      border-top: 1px solid transparent;
+    }
+    .tool-card .tool-detail.open {
+      max-height: 600px;
+      border-top-color: #252540;
+    }
+    .tool-card .detail-section {
+      padding: 8px 12px;
+    }
+    .tool-card .detail-label {
+      color: #6b7280;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .tool-card .detail-body {
+      color: #9ca3af;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+    .tool-card .detail-body.result-ok { color: #6ee7b7; }
+    .tool-card .detail-body.result-err { color: #fca5a5; }
+
+    #input-area {
+      padding: 16px 24px;
+      border-top: 1px solid #222;
+      display: flex;
+      gap: 10px;
+    }
+
+    #input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+    }
+    #input:focus { border-color: #555; }
+    #input::placeholder { color: #555; }
+
+    #send {
+      padding: 0 20px;
+      border-radius: 10px;
+      border: none;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    #send:hover { background: #2563eb; }
+    #send:disabled { background: #333; color: #666; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Chatbot</h1>
+    <span id="status">Disconnected</span>
+    <button id="audio-toggle">Audio: On</button>
+  </header>
+  <div id="messages"></div>
+  <div id="input-area">
+    <textarea id="input" placeholder="Type a message..." rows="1" disabled></textarea>
+    <button id="send" disabled>Send</button>
+  </div>
+
+  <script>
+    const SAMPLE_RATE = 24000;
+    const FADE = 0.005;
+
+    const $ = (id) => document.getElementById(id);
+    const msgContainer = $('messages');
+    const inputEl = $('input');
+    const sendBtn = $('send');
+    const statusEl = $('status');
+    const audioToggle = $('audio-toggle');
+
+    let ws, audioCtx, gainNode;
+    let currentMsgEl = null;
+    let streaming = false;
+    let audioEnabled = true;
+    let nextPlayTime = 0;
+    let playing = false;
+    let sources = [];
+    const audioQueue = [];
+
+    // Tool step tracking
+    let toolStep = 0;
+    const toolCards = new Map(); // tool name → current card element
+
+    // ------ Audio ------
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        gainNode = audioCtx.createGain();
+        gainNode.connect(audioCtx.destination);
+      }
+      return audioCtx;
+    }
+
+    function queueAudio(arrayBuffer) {
+      if (!audioEnabled) return;
+      audioQueue.push(arrayBuffer);
+      if (!playing) drainAudioQueue();
+    }
+
+    async function drainAudioQueue() {
+      playing = true;
+      while (audioQueue.length) {
+        try { playChunk(audioQueue.shift()); } catch (e) { console.error(e); }
+      }
+      playing = false;
+    }
+
+    function playChunk(arrayBuffer) {
+      const ctx = ensureAudioCtx();
+      const samples = new Float32Array(arrayBuffer);
+      const buf = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+      buf.getChannelData(0).set(samples);
+
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const fade = ctx.createGain();
+      fade.connect(gainNode);
+      src.connect(fade);
+
+      const t0 = Math.max(ctx.currentTime, nextPlayTime || ctx.currentTime);
+      const t1 = t0 + buf.duration;
+
+      fade.gain.setValueAtTime(0, t0);
+      fade.gain.linearRampToValueAtTime(1, t0 + FADE);
+      fade.gain.setValueAtTime(1, t1 - FADE);
+      fade.gain.linearRampToValueAtTime(0, t1);
+
+      src.start(t0);
+      src.stop(t1);
+      nextPlayTime = t1;
+
+      sources.push(src);
+      src.onended = () => { sources = sources.filter(s => s !== src); };
+    }
+
+    function stopAudio() {
+      sources.forEach(s => { try { s.stop(); } catch {} });
+      sources = [];
+      audioQueue.length = 0;
+      playing = false;
+      nextPlayTime = 0;
+    }
+
+    audioToggle.onclick = () => {
+      audioEnabled = !audioEnabled;
+      audioToggle.textContent = audioEnabled ? 'Audio: On' : 'Audio: Off';
+      audioToggle.classList.toggle('muted', !audioEnabled);
+      if (!audioEnabled) stopAudio();
+    };
+
+    // ------ Chat UI ------
+
+    function addMessage(text, role) {
+      const el = document.createElement('div');
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      msgContainer.appendChild(el);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+      return el;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function timeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function handleToolProgress(e) {
+      const phase = e.phase || 'start';
+      const tool = e.tool || 'unknown';
+
+      if (phase === 'start') {
+        toolStep++;
+        const card = document.createElement('div');
+        card.className = 'tool-card';
+        card.dataset.tool = tool;
+        card.dataset.startTime = Date.now();
+        card.innerHTML =
+          '<div class="tool-header">' +
+            '<span class="step-badge">Step ' + toolStep + '</span>' +
+            '<span class="tool-name">' + escapeHtml(tool) + '</span>' +
+            '<div class="spinner"></div>' +
+            '<span class="tool-time">' + timeNow() + '</span>' +
+          '</div>' +
+          '<div class="tool-detail">' +
+            '<div class="detail-section">' +
+              '<div class="detail-label">Arguments</div>' +
+              '<div class="detail-body">' + escapeHtml(e.args || '') + '</div>' +
+            '</div>' +
+          '</div>';
+
+        card.querySelector('.tool-header').onclick = () => {
+          card.querySelector('.tool-detail').classList.toggle('open');
+        };
+
+        msgContainer.appendChild(card);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+        toolCards.set(tool, card);
+      }
+
+      if (phase === 'done' || phase === 'error') {
+        const card = toolCards.get(tool);
+        if (!card) return;
+
+        const elapsed = Date.now() - parseInt(card.dataset.startTime || '0');
+        const elapsedStr = elapsed < 1000 ? elapsed + 'ms' : (elapsed / 1000).toFixed(1) + 's';
+
+        const spinner = card.querySelector('.spinner');
+        if (spinner) {
+          const icon = document.createElement('span');
+          icon.className = 'status-icon';
+          icon.textContent = phase === 'done' ? '\u2713' : '\u2717';
+          icon.style.color = phase === 'done' ? '#4ade80' : '#f87171';
+          spinner.replaceWith(icon);
+        }
+
+        const timeEl = card.querySelector('.tool-time');
+        if (timeEl) timeEl.textContent = elapsedStr;
+
+        const detail = card.querySelector('.tool-detail');
+        if (detail) {
+          const resultSection = document.createElement('div');
+          resultSection.className = 'detail-section';
+          const resultText = phase === 'done' ? (e.result || 'OK') : (e.error || 'Failed');
+          resultSection.innerHTML =
+            '<div class="detail-label">' + (phase === 'done' ? 'Result' : 'Error') + '</div>' +
+            '<div class="detail-body ' + (phase === 'done' ? 'result-ok' : 'result-err') + '">' +
+              escapeHtml(resultText) + '</div>';
+          detail.appendChild(resultSection);
+        }
+
+        toolCards.delete(tool);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+    }
+
+    function setInputEnabled(on) {
+      inputEl.disabled = !on;
+      sendBtn.disabled = !on;
+      if (on) inputEl.focus();
+    }
+
+    function send() {
+      const text = inputEl.value.trim();
+      if (!text || streaming || ws.readyState !== WebSocket.OPEN) return;
+      addMessage(text, 'user');
+      ws.send(JSON.stringify({ type: 'TEXT', text }));
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      streaming = true;
+      toolStep = 0;
+      toolCards.clear();
+      setInputEnabled(false);
+      stopAudio();
+    }
+
+    sendBtn.onclick = send;
+    inputEl.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+    inputEl.oninput = () => { inputEl.style.height = 'auto'; inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px'; };
+
+    // ------ WebSocket ------
+
+    function connect() {
+      ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.binaryType = 'arraybuffer';
+
+      ws.onopen = () => {
+        statusEl.textContent = 'Connected';
+        statusEl.className = 'connected';
+        setInputEnabled(true);
+      };
+
+      ws.onclose = () => {
+        statusEl.textContent = 'Disconnected';
+        statusEl.className = '';
+        setInputEnabled(false);
+        streaming = false;
+        stopAudio();
+        setTimeout(connect, 2000);
+      };
+
+      ws.onmessage = ({ data }) => {
+        if (data instanceof ArrayBuffer) return queueAudio(data);
+
+        const e = JSON.parse(data);
+        switch (e.type) {
+          case 'TEXT_STREAM':
+            if (!currentMsgEl) currentMsgEl = addMessage('', 'assistant');
+            currentMsgEl.dataset.text = (currentMsgEl.dataset.text || '') + e.text;
+            currentMsgEl.innerHTML = escapeHtml(currentMsgEl.dataset.text) + '<span class="cursor"></span>';
+            msgContainer.scrollTop = msgContainer.scrollHeight;
+            break;
+          case 'TEXT_COMPLETE':
+            if (currentMsgEl) currentMsgEl.textContent = currentMsgEl.dataset.text || e.text;
+            currentMsgEl = null;
+            streaming = false;
+            setInputEnabled(true);
+            break;
+          case 'TOOL_PROGRESS':
+            handleToolProgress(e);
+            break;
+          case 'ERROR':
+            addMessage(e.error, 'error');
+            currentMsgEl = null;
+            streaming = false;
+            setInputEnabled(true);
+            stopAudio();
+            break;
+        }
+      };
+    }
+
+    connect();
+  </script>
+</body>
+</html>

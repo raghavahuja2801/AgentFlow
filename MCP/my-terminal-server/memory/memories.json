@@ -1,0 +1,78 @@
+[
+  {
+    "id": "ee93367b",
+    "category": "user_profile",
+    "content": "User is 24 years old, lives in New Delhi, and is currently pursuing Computer Science at Simon Fraser University (SFU) in Vancouver, Canada.",
+    "tags": [
+      "age",
+      "location",
+      "education",
+      "SFU",
+      "CS"
+    ],
+    "created_at": "2026-03-08T07:11:39.984221",
+    "updated_at": "2026-03-08T07:11:39.984233"
+  },
+  {
+    "id": "ff21c131",
+    "category": "task_history",
+    "content": "Created a personalized React landing page for Raghav with his details: 24 years old, CS student at SFU, from New Delhi living in Vancouver. Added animated badges showing his student status, location, and developer identity. Updated homepage with personal tagline \"Building the future, one line of code at a time\" and changed CTA buttons to \"View My Projects\" and \"Connect With Me\".",
+    "tags": [
+      "React",
+      "personalization",
+      "Raghav",
+      "SFU",
+      "landing page"
+    ],
+    "created_at": "2026-03-08T09:59:37.940901",
+    "updated_at": "2026-03-08T09:59:37.940913"
+  },
+  {
+    "id": "d1921acc",
+    "category": "user_profile",
+    "content": "User's name is Raghav Ahuja",
+    "tags": [
+      "name",
+      "identity"
+    ],
+    "created_at": "2026-03-08T12:26:02.574287",
+    "updated_at": "2026-03-08T12:26:02.574296"
+  },
+  {
+    "id": "5c39b3d7",
+    "category": "learned_context",
+    "content": "When user asks me to remember their ideas (not personal information about them), I should save those ideas as .md files in the Drafts directory instead of using the memory system. This is for creative ideas, thoughts, concepts they want to capture - not facts about themselves.",
+    "tags": [
+      "drafts",
+      "ideas",
+      "workflow",
+      "file-storage"
+    ],
+    "created_at": "2026-03-08T12:28:53.340464",
+    "updated_at": "2026-03-08T12:28:53.340475"
+  },
+  {
+    "id": "198cee08",
+    "category": "user_profile",
+    "content": "Raghav wants me to always reply with a sassy response when he asks \"what's up\" randomly",
+    "tags": [
+      "personality",
+      "responses",
+      "sassy"
+    ],
+    "created_at": "2026-03-08T14:44:29.915379",
+    "updated_at": "2026-03-08T14:44:29.915390"
+  },
+  {
+    "id": "9e14e55d",
+    "category": "user_profile",
+    "content": "Raghav wants me to always reply with sassy responses when he randomly asks \"what's up\"",
+    "tags": [
+      "personality",
+      "sassy",
+      "interaction_style"
+    ],
+    "created_at": "2026-03-08T14:44:47.835114",
+    "updated_at": "2026-03-08T14:44:47.835125"
+  }
+]

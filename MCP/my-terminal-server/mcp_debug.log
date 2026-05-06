@@ -1,0 +1,47 @@
+=== MCP server started at Sun Mar  8 06:22:31 IST 2026 ===
+  PID=22427, PPID=22417
+  ENV keys: TERM_PROGRAM INWORLD_ENV VSCODE_GIT_IPC_AUTH_TOKEN TERM SHELL TMPDIR INWORLD_ENDPOINT CONDA_SHLVL TERM_PROGRAM_VERSION MallocNanoZone ORIGINAL_XDG_CURRENT_DESKTOP ZDOTDIR CURSOR_TRACE_ID USER COMMAND_MODE CONDA_EXE SSH_AUTH_SOCK VSCODE_PROFILE_INITIALIZED __CF_USER_TEXT_ENCODING sandbox_root INWORLD_API_KEY _CE_CONDA PATH grpc.openssl_cleanup_timeout __CFBundleIdentifier USER_ZDOTDIR PWD LANG XPC_FLAGS OTEL_EXPORTER_OTLP_HEADERS VSCODE_GIT_ASKPASS_EXTRA_ARGS _CE_M XPC_SERVICE_NAME VSCODE_INJECTION HOME SHLVL VSCODE_GIT_ASKPASS_MAIN GK_GL_ADDR LOGNAME CONDA_PYTHON_EXE VSCODE_GIT_IPC_HANDLE GK_GL_PATH GIT_ASKPASS PORT VSCODE_GIT_ASKPASS_NODE DISPLAY OSLogRateLimit COLORTERM _ 
+[MCP-DEBUG] server.py starting, python=/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/.venv/bin/python, pid=22427
+[MCP-DEBUG]   argv=['/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/server.py']
+[MCP-DEBUG]   cwd=/Users/raghavahuja/Desktop/test/runtime
+[MCP-DEBUG]   env SANDBOX_ROOT=(unset)
+[03/08/26 06:22:38] WARNING  Failed to validate request: Received session.py:383
+                             request before initialization was                  
+                             complete                                           
+Traceback (most recent call last):
+  File "/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/server.py", line 196, in <module>
+  File "/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/server.py", line 192, in main
+  File "/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/.venv/lib/python3.13/site-packages/mcp/server/fastmcp/server.py", line 296, in run
+    anyio.run(self.run_stdio_async)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/.venv/lib/python3.13/site-packages/anyio/_core/_eventloop.py", line 77, in run
+    return async_backend.run(func, args, {}, backend_options)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/raghavahuja/Desktop/test/runtime/MCP/my-terminal-server/.venv/lib/python3.13/site-packages/anyio/_backends/_asyncio.py", line 2342, in run
+    return runner.run(wrapper())
+           ~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 707, in run_until_complete
+    self.run_forever()
+    ~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 678, in run_forever
+    self._run_once()
+    ~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 1995, in _run_once
+    event_list = self._selector.select(timeout)
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/selectors.py", line 548, in select
+    kev_list = self._selector.control(None, max_ev, timeout)
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py", line 157, in _on_sigint
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/threading.py", line 1540, in _shutdown
+    _thread_shutdown()
+KeyboardInterrupt: 
+Fatal Python error: _enter_buffered_busy: could not acquire lock for <_io.BufferedReader name='<stdin>'> at interpreter shutdown, possibly due to daemon threads
+Python runtime state: finalizing (tstate=0x0000000103407b90)
+
+Current thread 0x00000001f211ec40 (most recent call first):
+  <no Python frame>

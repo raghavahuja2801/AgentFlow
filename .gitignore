@@ -1,0 +1,27 @@
+## OS files
+.DS_Store
+
+## Environment files
+.env
+.env.*
+
+## Node
+node_modules/
+**/node_modules/
+dist/
+build/
+
+## Python and MCP-generated files
+MCP/**/__pycache__/
+MCP/**/*.py[cod]
+MCP/**/.venv/
+MCP/**/venv/
+MCP/**/env/
+MCP/**/.idea/
+MCP/**/.pytest_cache/
+MCP/**/.mypy_cache/
+MCP/**/.ruff_cache/
+MCP/**/sandbox/
+MCP/**/google_credentials.json
+MCP/**/google_token.json
+MCP/**/google_tocken.json
